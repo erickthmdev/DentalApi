@@ -61,7 +61,7 @@ public class AuthService : IAuthService
             CRO = dto.CRO,
             Specialty = dto.Specialty,
             Phone = dto.Phone,
-            Role = dto.Role,
+            Role = "Dentist",
             IsActive = true
         };
 
