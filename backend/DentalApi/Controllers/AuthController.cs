@@ -22,11 +22,16 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginRequestDTO dto)
     {
         var result = await _authService.LoginAsync(dto);
-        if (result == null)
-            return Unauthorized(new { message = "Credenciais inválidas." });
+
+        if (!result.Success)
+        {
+            return StatusCode(result.StatusCode ?? 500, result);
+        }
 
         return Ok(result);
     }
+
+
 
     [HttpPost("register")]
     [Authorize(Roles = "Admin")]

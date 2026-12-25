@@ -7,8 +7,8 @@ using DentalApi.DTOs.User;
 using DentalApi.Models;
 using DentalApi.Repositories.Interfaces;
 using DentalApi.Services.Interfaces;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DentalApi.Services.Implementations;
 
@@ -23,16 +23,36 @@ public class AuthService : IAuthService
         _configuration = configuration;
     }
 
-    public async Task<LoginResponseDTO?> LoginAsync(LoginRequestDTO dto)
+    public async Task<LoginResponseDTO> LoginAsync(LoginRequestDTO dto)
     {
         var user = await _userRepository.GetByEmailAsync(dto.Email);
+
         if (user is null || !user.IsActive)
-            return null;
+        {
+            return new LoginResponseDTO
+            {
+                Success = false,
+                Message = "Usuário não encontrado.",
+                Field = "email",
+                StatusCode = 404
+            };
+        }
 
         if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            return null;
+        {
+            return new LoginResponseDTO
+            {
+                Success = false,
+                Message = "Senha incorreta.",
+                Field = "password",
+                StatusCode = 401
+            };
+        }
 
-        var expiryMinutes = int.TryParse(_configuration["Jwt:ExpiryMinutes"], out var minutes) ? minutes : 60;
+        var expiryMinutes = int.TryParse(_configuration["Jwt:ExpiryMinutes"], out var minutes)
+            ? minutes
+            : 60;
+
         var expiresAt = DateTime.UtcNow.AddMinutes(expiryMinutes);
         var token = GenerateJwtToken(user, expiresAt);
 
@@ -42,9 +62,11 @@ public class AuthService : IAuthService
 
         return new LoginResponseDTO
         {
+            Success = true,
             Token = token,
             ExpiresAt = expiresAt,
-            User = MapToResponse(user)
+            User = MapToResponse(user),
+            StatusCode = 200
         };
     }
 
@@ -85,9 +107,8 @@ public class AuthService : IAuthService
 
     private string GenerateJwtToken(User user, DateTime expiresAt)
     {
-      
-        var key = Environment.GetEnvironmentVariable("JWT_KEY") 
-            ?? _configuration["Jwt:Key"] 
+        var key = Environment.GetEnvironmentVariable("JWT_KEY")
+            ?? _configuration["Jwt:Key"]
             ?? throw new InvalidOperationException("JWT Key não configurada.");
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));

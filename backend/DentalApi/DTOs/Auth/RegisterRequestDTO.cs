@@ -18,5 +18,6 @@ public class RegisterRequestDTO
     public string? CRO { get; set; }
     public string? Specialty { get; set; }
     public string? Phone { get; set; }
-   
+
+    public string? Role { get; set; } = "Dentist";
 }
