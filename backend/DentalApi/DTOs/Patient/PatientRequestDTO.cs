@@ -1,9 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
+
 namespace DentalApi.DTOs.Patient;
 
 public class PatientRequestDTO
 {
+    [Required(ErrorMessage = "O nome é obrigatório.")]
+    [StringLength(100, ErrorMessage = "O nome deve ter no máximo 100 caracteres.")]
     public string Name { get; set; } = string.Empty;
     public DateTime? BirthDate { get; set; }
+    [Required(ErrorMessage = "O telefone é obrigatório.")]
+    [StringLength(20, ErrorMessage = "O telefone deve ter até 20 caracteres.")]
     public string Phone { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? CPF { get; set; }
