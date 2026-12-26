@@ -70,7 +70,7 @@ public class FinancialController : ControllerBase
                 totalReceived,
                 totalPayable,
                 totalPaid,
-                balance = totalReceived - totalPayable,
+                balance = totalReceived - totalPaid,
                 totalReceivableFormatted = totalReceivable.ToString("C"),
                 totalReceivedFormatted = totalReceived.ToString("C"),
                 totalPayableFormatted = totalPayable.ToString("C"),
