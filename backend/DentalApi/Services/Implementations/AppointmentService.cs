@@ -46,6 +46,13 @@ public class AppointmentService : IAppointmentService
     public async Task<AppointmentResponseDTO> CreateAsync(AppointmentRequestDTO dto)
     {
         var appointment = _mapper.Map<Appointment>(dto);
+        var end = appointment.DateTime.AddMinutes(dto.DurationMinutes);
+        if (await _repository.HasConflictAsync(dto.DentistId, dto.DateTime, end))
+        {
+            throw new InvalidOperationException("O horário selecionado não está disponível.");
+        }
+
+
         appointment.Status = "Scheduled";
         appointment.CreatedAt = DateTime.UtcNow;
         await _repository.AddAsync(appointment);
@@ -53,11 +60,17 @@ public class AppointmentService : IAppointmentService
         return _mapper.Map<AppointmentResponseDTO>(appointment);
     }
 
-    public async Task<AppointmentResponseDTO?> UpdateStatusAsync(Guid id, string status)
+    public async Task<AppointmentResponseDTO?> UpdateStatusAsync(Guid id, DateTime newDateTime)
     {
         var appointment = await _repository.GetByIdAsync(id);
         if (appointment == null) return null;
-        appointment.Status = status;
+
+        var end = newDateTime.AddMinutes(appointment.DurationMinutes);
+        if (await _repository.HasConflictAsync(appointment.DentistId, newDateTime, end, id))
+            throw new InvalidOperationException("O dentista já tem consulta nesse horário.");
+
+
+        appointment.DateTime = newDateTime;
         appointment.UpdatedAt = DateTime.UtcNow;
         await _repository.SaveChangesAsync();
         return _mapper.Map<AppointmentResponseDTO>(appointment);
@@ -67,6 +80,7 @@ public class AppointmentService : IAppointmentService
     {
         var appointment = await _repository.GetByIdAsync(id);
         if (appointment == null) return null;
+
         appointment.DateTime = newDateTime;
         appointment.UpdatedAt = DateTime.UtcNow;
         await _repository.SaveChangesAsync();
