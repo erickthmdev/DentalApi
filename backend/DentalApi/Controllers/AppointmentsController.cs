@@ -68,7 +68,7 @@ public class AppointmentsController : ControllerBase
 
         try
         {
-            var result = await _appointmentService.UpdateStatusAsync(id, newStatus);
+            var result = await _appointmentService.UpdateStatusAsync(id, DateTime.UtcNow);
             if (result == null)
                 return NotFound();
 

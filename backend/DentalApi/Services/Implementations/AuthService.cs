@@ -23,7 +23,7 @@ public class AuthService : IAuthService
         _configuration = configuration;
     }
 
-    public async Task<LoginResponseDTO> LoginAsync(LoginRequestDTO dto)
+    public async Task<LoginResponseDTO?> LoginAsync(LoginRequestDTO dto)
     {
         var user = await _userRepository.GetByEmailAsync(dto.Email);
 

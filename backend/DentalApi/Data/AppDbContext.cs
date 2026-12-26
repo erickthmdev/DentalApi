@@ -64,7 +64,7 @@ public class AppDbContext : DbContext
             entity.Property(p => p.DocumentFront).HasMaxLength(255);
             entity.Property(p => p.DocumentBack).HasMaxLength(255);
 
-            entity.HasIndex(p => p.CPF).IsUnique().HasDatabaseName("IX_Patients_CPF").HasFilter("\"CPF\" IS NOT NULL");
+            entity.HasIndex(p => p.CPF).IsUnique().HasDatabaseName("IX_Patients_CPF").HasFilter("\"CPF\" IS NOT NULL AND \"IsDeleted\" = false");
 
             entity.HasOne(p => p.CreatedBy)
                   .WithMany(u => u.CreatedPatients)
@@ -89,7 +89,7 @@ public class AppDbContext : DbContext
             entity.HasIndex(a => new { a.DentistId, a.DateTime })
                   .IsUnique()
                   .HasDatabaseName("IX_Appointments_Dentist_DateTime")
-                  .HasFilter("\"Status\" != 'Cancelled'");
+                  .HasFilter("\"Status\" != 'Cancelled' AND \"IsDeleted\" = false");
 
             entity.HasIndex(a => a.PatientId).HasDatabaseName("IX_Appointments_PatientId");
             entity.HasIndex(a => a.DateTime).HasDatabaseName("IX_Appointments_DateTime");
@@ -166,7 +166,14 @@ public class AppDbContext : DbContext
                   .HasForeignKey(f => f.DentistId)
                   .OnDelete(DeleteBehavior.SetNull);
         });
-
+        // =============================================
+        // FILTROS DE EXCLUSÃO LÓGICA
+        // =============================================
+        modelBuilder.Entity<Patient>().HasQueryFilter(x => !x.IsDeleted);
+        modelBuilder.Entity<Appointment>().HasQueryFilter(x => !x.IsDeleted);
+        modelBuilder.Entity<ToothSurface>().HasQueryFilter(x => !x.IsDeleted);
+        modelBuilder.Entity<FinancialTransaction>().HasQueryFilter(x => !x.IsDeleted);
+        modelBuilder.Entity<Procedure>().HasQueryFilter(x => !x.IsDeleted);
         // =============================================
         // PROCEDURE
         // =============================================
@@ -184,8 +191,8 @@ public class AppDbContext : DbContext
             entity.Property(p => p.MaterialCost).HasPrecision(18, 2);
             entity.Property(p => p.LaborCost).HasPrecision(18, 2);
 
-            entity.HasIndex(p => p.Code).IsUnique().HasDatabaseName("IX_Procedures_Code").HasFilter("\"Code\" IS NOT NULL");
-            entity.HasIndex(p => p.Name).IsUnique().HasDatabaseName("IX_Procedures_Name");
+            entity.HasIndex(p => p.Code).IsUnique().HasDatabaseName("IX_Procedures_Code").HasFilter("\"Code\" IS NOT NULL AND \"IsDeleted\" = false");
+            entity.HasIndex(p => p.Name).IsUnique().HasDatabaseName("IX_Procedures_Name").HasFilter("\"IsDeleted\" = false");
         });
     }
 
