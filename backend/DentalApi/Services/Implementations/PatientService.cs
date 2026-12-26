@@ -33,12 +33,13 @@ public class PatientService : IPatientService
         return patient is null ? null : await MapToResponseAsync(patient);
     }
 
-    public async Task<PatientResponseDTO> CreateAsync(PatientRequestDTO dto)
+    public async Task<PatientResponseDTO> CreateAsync(PatientRequestDTO dto, Guid createById)
     {
         var patient = new Patient();
         ApplyRequest(patient, dto);
 
-        // 🔥 CORREÇÃO: CONVERTER DATA PARA UTC ANTES DE SALVAR
+        patient.CreatedById = createById;
+
         if (patient.BirthDate.HasValue)
         {
             patient.BirthDate = DateTime.SpecifyKind(patient.BirthDate.Value, DateTimeKind.Utc);
@@ -60,7 +61,7 @@ public class PatientService : IPatientService
 
         ApplyRequest(patient, dto);
 
-        // 🔥 CORREÇÃO: CONVERTER DATA PARA UTC ANTES DE SALVAR
+      
         if (patient.BirthDate.HasValue)
         {
             patient.BirthDate = DateTime.SpecifyKind(patient.BirthDate.Value, DateTimeKind.Utc);

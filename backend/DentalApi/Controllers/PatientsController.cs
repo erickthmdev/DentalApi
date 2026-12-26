@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using DentalApi.DTOs.Patient;
 using DentalApi.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace DentalApi.Controllers;
 
@@ -37,10 +39,17 @@ public class PatientsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] PatientRequestDTO dto)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userId, out var createdById))
+            return Unauthorized();
+
         try
         {
-            var result = await _patientService.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+            var result = await _patientService.CreateAsync(dto, createdById);
+
+            return CreatedAtAction(
+                nameof(GetById), new { id = result.Id }, result);
         }
         catch (InvalidOperationException ex)
         {
