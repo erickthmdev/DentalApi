@@ -23,7 +23,7 @@ public class AuthController : ControllerBase
     {
         var result = await _authService.LoginAsync(dto);
 
-        if (!result.Success)
+        if (result!.Success)
         {
             return StatusCode(result.StatusCode ?? 500, result);
         }

@@ -7,7 +7,7 @@ public interface IAppointmentService
     Task<IEnumerable<AppointmentResponseDTO>> GetAllAsync(DateTime? startDate = null, DateTime? endDate = null, Guid? dentistId = null);
     Task<AppointmentResponseDTO?> GetByIdAsync(Guid id);
     Task<AppointmentResponseDTO> CreateAsync(AppointmentRequestDTO dto);
-    Task<AppointmentResponseDTO?> UpdateStatusAsync(Guid id, DateTime newDateTime);
+    Task<AppointmentResponseDTO?> UpdateStatusAsync(Guid id, string status);
     Task<AppointmentResponseDTO?> RescheduleAsync(Guid id, DateTime newDateTime);
     Task<bool> DeleteAsync(Guid id);
     Task<IEnumerable<AppointmentResponseDTO>> GetByDentistAsync(Guid dentistId, DateTime? date = null);
