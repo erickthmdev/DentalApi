@@ -96,7 +96,7 @@ namespace DentalApi.Migrations
                     b.HasIndex("DentistId", "DateTime")
                         .IsUnique()
                         .HasDatabaseName("IX_Appointments_Dentist_DateTime")
-                        .HasFilter("\"Status\" != 'Cancelled'");
+                        .HasFilter("\"Status\" != 'Cancelled' AND \"IsDeleted\" = false");
 
                     b.ToTable("Appointments");
                 });
@@ -302,7 +302,7 @@ namespace DentalApi.Migrations
                     b.HasIndex("CPF")
                         .IsUnique()
                         .HasDatabaseName("IX_Patients_CPF")
-                        .HasFilter("\"CPF\" IS NOT NULL");
+                        .HasFilter("\"CPF\" IS NOT NULL AND \"IsDeleted\" = false");
 
                     b.HasIndex("CreatedById");
 
@@ -388,11 +388,12 @@ namespace DentalApi.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("IX_Procedures_Code")
-                        .HasFilter("\"Code\" IS NOT NULL");
+                        .HasFilter("\"Code\" IS NOT NULL AND \"IsDeleted\" = false");
 
                     b.HasIndex("Name")
                         .IsUnique()
-                        .HasDatabaseName("IX_Procedures_Name");
+                        .HasDatabaseName("IX_Procedures_Name")
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Procedures");
                 });
