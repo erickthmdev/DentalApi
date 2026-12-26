@@ -62,10 +62,19 @@ public class AppointmentService : IAppointmentService
 
     public async Task<AppointmentResponseDTO?> UpdateStatusAsync(Guid id, string status)
     {
+        var validStatuses = new HashSet<string> 
+        { "Scheduled", 
+          "Completed", 
+          "Cancelled",
+          "Confirmed",
+          "NoShow" 
+        };
+        
+        if (!validStatuses.Contains(status))
+        {
+            throw new InvalidOperationException("Status inválido.");
+        }
         var appointment = await _repository.GetByIdAsync(id);
-        if (appointment == null) return null;
-
-        var end = await _repository.GetByIdAsync(id);
         if (appointment == null) return null;
 
 
@@ -118,4 +127,6 @@ public class AppointmentService : IAppointmentService
         var appointments = await _repository.GetUpcomingAsync(count);
         return _mapper.Map<IEnumerable<AppointmentResponseDTO>>(appointments);
     }
+
+   
 }
