@@ -15,11 +15,13 @@ public class FinancialController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;
+    private readonly ILogger<FinancialController> _logger;
 
-    public FinancialController(AppDbContext context, IMapper mapper)
+    public FinancialController(AppDbContext context, IMapper mapper, ILogger<FinancialController> logger)
     {
         _context = context;
         _mapper = mapper;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -39,7 +41,11 @@ public class FinancialController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { message = $"Erro ao buscar transações: {ex.Message}" });
+            _logger.LogError(ex, "Erro ao buscar transações");
+            return StatusCode(500, new 
+            { 
+                message = "Ocorreu um erro interno" 
+            });
         }
     }
 
@@ -75,12 +81,16 @@ public class FinancialController : ControllerBase
                 totalReceivedFormatted = totalReceived.ToString("C"),
                 totalPayableFormatted = totalPayable.ToString("C"),
                 totalPaidFormatted = totalPaid.ToString("C"),
-                balanceFormatted = (totalReceived - totalPayable).ToString("C")
+                balanceFormatted = (totalReceived - totalPaid).ToString("C")
             });
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { message = $"Erro ao obter resumo: {ex.Message}" });
+            _logger.LogError(ex, "Erro ao obter resumo financeiro");
+            return StatusCode(500, new 
+            { 
+                message = "Ocorreu um erro interno" 
+            });
         }
     }
 
@@ -100,7 +110,11 @@ public class FinancialController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { message = $"Erro ao buscar transações do paciente: {ex.Message}" });
+            _logger.LogError(ex, $"Erro ao buscar transações do paciente {patientId}");
+            return StatusCode(500, new 
+            { 
+                message = "Ocorreu um erro interno" 
+            });
         }
     }
 
@@ -188,7 +202,11 @@ public class FinancialController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { message = $"Erro ao remover transação: {ex.Message}" });
+            _logger.LogError(ex, $"Erro ao remover transação {id}");
+            return StatusCode(500, new 
+            { 
+                message = "Ocorreu um erro interno" 
+            });
         }
     }
 }
