@@ -4,7 +4,7 @@
 appsettings.json
 appsettings.*.json
 !appsettings.example.json
-
+.env.docker.local
 .env
 .env.*
 !.env.example

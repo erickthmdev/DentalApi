@@ -1,29 +1,20 @@
-# ============================================
-# ESTÁGIO 1: BUILD
-# ============================================
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-# Copiar o arquivo .csproj e restaurar dependências
 COPY DentalApi.csproj .
 RUN dotnet restore
 
-# Copiar todo o código e publicar
 COPY . .
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish -c Release -o /app/publish --no-restore
 
-# ============================================
-# ESTÁGIO 2: RUNTIME
-# ============================================
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 WORKDIR /app
 
-# Expor as portas
-EXPOSE 80
-EXPOSE 443
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
 
-# Copiar os arquivos publicados do estágio de build
 COPY --from=build /app/publish .
 
-# Iniciar a aplicação
+USER app
+
 ENTRYPOINT ["dotnet", "DentalApi.dll"]

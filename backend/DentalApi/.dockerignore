@@ -1,0 +1,16 @@
+**/bin
+**/obj
+**/.vs
+**/.git
+
+.env
+.env.*
+**/.env
+**/.env.*
+
+appsettings.json
+appsettings.*.json
+
+**/*.pfx
+**/*.publishsettings
+**/*.log
