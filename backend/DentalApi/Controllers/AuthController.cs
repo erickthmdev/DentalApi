@@ -23,17 +23,18 @@ public class AuthController : ControllerBase
     {
         var result = await _authService.LoginAsync(dto);
 
-        if (!result.Success)
+        if (result is null || result.Success != true)
         {
-            return StatusCode(result.StatusCode ?? 500, result);
+            return Unauthorized(new
+            {
+                message = "E-mail ou senha inválidos."
+            });
         }
 
         return Ok(result);
     }
 
-
-
-    [HttpPost("register")]
+        [HttpPost("register")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Register([FromBody] RegisterRequestDTO dto)
     {
