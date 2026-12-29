@@ -111,10 +111,31 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+using var scope = app.Services.CreateScope();
+
+var dbContext = scope.ServiceProvider
+    .GetRequiredService<AppDbContext>();
+
+try
+{
+await dbContext.Database.MigrateAsync();
+
+Console.WriteLine("Migrations aplicadas com sucesso!");
+}
+catch (Exception ex)
+{
+Console.WriteLine($"Erro ao aplicar migrations: {ex.Message}");
+throw;
+}
+}
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+app.MapOpenApi();
+app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
@@ -123,22 +144,11 @@ app.UseCors("AllowSpecific");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
 app.MapHealthChecks("/health");
 
-
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    try
-    {
-        await dbContext.Database.MigrateAsync();
-        Console.WriteLine("✅ Migrations aplicadas com sucesso!");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"❌ Erro ao aplicar migrations: {ex.Message}");
-    }
-}
-
 app.Run();
+
+public partial class Program { }
