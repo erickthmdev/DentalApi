@@ -10,7 +10,8 @@ public class CreateTransactionDTO
     [StringLength(200, ErrorMessage = "A descrição deve ter até 200 caracteres.")]
     public string Description { get; set; } = string.Empty;
     [Range(typeof(decimal), "0.01", "9999999999999999.9", 
-    ErrorMessage="O valor da transação deve ser um número positivo." )]
+    ParseLimitsInInvariantCulture =true,
+    ErrorMessage ="O valor da transação deve ser um número positivo." )]
     public decimal Value { get; set; }
     [Required(ErrorMessage = "O tipo é obrigatório.")]
     [RegularExpression("^(Receivable|Payable)$",
