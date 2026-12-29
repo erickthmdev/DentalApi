@@ -110,6 +110,14 @@ public class AuthService : IAuthService
         var key = Environment.GetEnvironmentVariable("JWT_KEY")
             ?? _configuration["Jwt:Key"]
             ?? throw new InvalidOperationException("JWT Key não configurada.");
+        
+        var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
+            ?? _configuration["Jwt:Issuer"]
+            ?? throw new InvalidOperationException("JWT Issuer não configurado.");
+
+        var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")
+            ?? _configuration["Jwt:Audience"]
+            ?? throw new InvalidOperationException("JWT Audience não configurado.");
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -125,8 +133,8 @@ public class AuthService : IAuthService
         };
 
         var token = new JwtSecurityToken(
-            issuer: _configuration["Jwt:Issuer"],
-            audience: _configuration["Jwt:Audience"],
+            issuer: issuer,
+            audience: audience,
             claims: claims,
             expires: expiresAt,
             signingCredentials: credentials);

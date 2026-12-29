@@ -19,8 +19,10 @@ public class TestApiFactory : WebApplicationFactory<Program>
 				{
 					["Jwt:Key"] = "chave-local-de-teste-com-mais-de-32-caracteres",
 					["ConnectionStrings:DefaultConnection"] =
-						"Host=localhost;Database=test;Username=test;Password=test"
-				});
+						"Host=localhost;Database=test;Username=test;Password=test",
+                    ["Jwt:Issuer"] = "DentalApi",
+                    ["Jwt:Audience"] = "DentalApiClient"
+                });
 		});
 
 		return base.CreateHost(builder);
