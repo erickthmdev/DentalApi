@@ -14,19 +14,19 @@ public class PatientService : IPatientService
         _patientRepository = patientRepository;
     }
 
-    public async Task<IEnumerable<PatientResponseDTO>> GetAllAsync(string? search = null)
+    public async Task<IEnumerable<PatientResponseDTO>> GetAllAsync(
+     string? search = null)
     {
-        var patients = string.IsNullOrWhiteSpace(search)
-            ? await _patientRepository.GetAllAsync()
-            : await _patientRepository.SearchAsync(search);
+        var patients = await _patientRepository
+            .GetSummariesAsync(search);
 
-        var result = new List<PatientResponseDTO>();
         foreach (var patient in patients)
-            result.Add(await MapToResponseAsync(patient));
+        {
+            patient.Age = CalculateAge(patient.BirthDate);
+        }
 
-        return result;
+        return patients;
     }
-
     public async Task<PatientResponseDTO?> GetByIdAsync(Guid id)
     {
         var patient = await _patientRepository.GetByIdAsync(id);
