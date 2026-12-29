@@ -1,136 +1,206 @@
 # DentalApi
 
-REST API for dental clinic management, developed with C# and ASP.NET Core 9.
+RESTful API for dental clinic management, built with C#, ASP.NET Core and PostgreSQL.
 
-The application provides features for managing patients, appointments, dental records, and financial operations. It uses PostgreSQL for data persistence and JWT-based authentication to protect API endpoints.
-
-This project was developed as part of my back-end development portfolio, focusing on REST API design, layered architecture, database integration, and software engineering best practices.
+The project provides patient management, appointment scheduling, dental records and financial tracking, with JWT authentication and automated tests.
 
 ## Technologies
 
-- **C#**
-- **ASP.NET Core 9**
-- **Entity Framework Core**
-- **PostgreSQL**
-- **JWT Authentication**
-- **AutoMapper**
-- **Repository Pattern**
-- **Dependency Injection**
+- C# and ASP.NET Core 9
+- Entity Framework Core
+- PostgreSQL
+- JWT Bearer Authentication
+- AutoMapper
+- xUnit and Moq
+- Docker
+- Scalar API Reference
 
 ## Features
 
-### Patient Management
+### Patients
 - Patient registration and management
-- Patient history
+- Patient search
+- Appointment and spending summaries
+- Input validation
 
-### Appointment Management
+### Appointments
 - Appointment scheduling
-- Appointment status management
+- Status management
+- Rescheduling
+- Scheduling conflict detection
 
 ### Dental Records
-- Dental chart (odontogram)
-- Treatment records by tooth
+- Digital odontogram
+- Tooth surface records
+- Treatment history
 
 ### Financial Management
-- Treatment cost tracking
-- Payment management
+- Receivables and payables
+- Payment status tracking
+- Financial summaries
+- Transaction validation
 
-### Authentication and Authorization
+### Authentication
 - JWT-based authentication
-- Protected API endpoints
-- Access control based on implemented authorization rules
+- Password hashing with BCrypt
+- Protected endpoints
+- Role-based access for user registration
 
 ## Architecture
 
-The project follows a layered architecture to separate responsibilities and improve maintainability.
+The application follows a layered architecture.
 
 ```text
-DentalApi/
-├── Controllers/
-├── Services/
-├── Repositories/
-├── DTOs/
-├── Models/
-└── Mappings/
+backend/
+├── DentalApi/
+│   ├── Controllers/
+│   ├── Services/
+│   ├── Repositories/
+│   ├── DTOs/
+│   ├── Models/
+│   ├── Data/
+│   ├── Mappings/
+│   ├── Migrations/
+│   ├── Dockerfile
+│   └── Program.cs
+└── DentalApi.Tests/
 ```
 
-### Layer Responsibilities
+### Responsibilities
 
-- **Controllers:** Handle HTTP requests and responses.
-- **Services:** Implement business logic.
-- **Repositories:** Abstract data access operations.
-- **DTOs:** Define data structures for communication between clients and the API.
-- **Models:** Represent application entities and data models.
-- **Mappings:** Configure object mappings using AutoMapper.
+| Layer | Responsibility |
+|---|---|
+| Controllers | HTTP requests and responses |
+| Services | Business logic |
+| Repositories | Data access |
+| DTOs | Request and response contracts |
+| Models | Domain entities |
+| Mappings | Object transformations |
 
 ## Getting Started
 
 ### Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [PostgreSQL](https://www.postgresql.org/download/)
-- [Git](https://git-scm.com/)
+- .NET 9 SDK
+- PostgreSQL
+- Git
 
-### 1. Clone the Repository
+Docker is optional for containerized execution.
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/erickthmdev/DentalApi.git
 cd DentalApi
 ```
 
-### 2. Configure the Database
+### 2. Configure environment variables
 
-Create a PostgreSQL database and configure the connection string required by the application.
+Create a `.env` file inside `backend/DentalApi`.
 
-If the repository includes an `appsettings.example.json` file, copy it to `appsettings.json` and update the database credentials.
-
-Do not commit passwords, JWT signing keys, or other sensitive configuration values to version control.
-
-### 3. Restore Dependencies
-
-```bash
-dotnet restore
+```env
+CONNECTION_STRING=Host=localhost;Port=5432;Database=YOUR_DATABASE;Username=YOUR_USERNAME;Password=YOUR_PASSWORD
+JWT_KEY=YOUR_SECURE_SIGNING_KEY
+JWT_ISSUER=DentalApi
+JWT_AUDIENCE=DentalApiClient
 ```
 
-### 4. Apply Database Migrations
+Replace the example values with your local configuration.
 
-If Entity Framework Core migrations are configured, run:
+Use a strong, randomly generated JWT signing key of at least 32 bytes.
 
-```bash
-dotnet ef database update
-```
+Never commit `.env` files, passwords or signing keys.
 
-Make sure the Entity Framework Core CLI is installed and compatible with the project's package versions.
+### 3. Run the API
 
-### 5. Run the Application
+From the repository root
 
 ```bash
-dotnet run
+dotnet restore ./backend/DentalApi/DentalApi.csproj
+dotnet run --project ./backend/DentalApi/DentalApi.csproj
 ```
 
-The API will start at the address displayed in the terminal.
+The application applies pending Entity Framework Core migrations on startup.
 
-If Swagger is enabled in the current environment, access `/swagger` on the application's base URL to explore and test the available endpoints.
+### 4. Explore the API
+
+In the Development environment, open `/scalar` using the address shown in the terminal.
+
+The health endpoint is available at `/health`.
+
+## Automated Tests
+
+The test suite uses xUnit and Moq.
+
+Run the tests from the repository root
+
+```bash
+dotnet test ./backend/DentalApi.Tests/DentalApi.Tests.csproj
+```
+
+Coverage includes
+
+- Patient validation
+- Appointment status validation
+- Scheduling conflict handling
+- Financial validation
+- Authentication service behavior
+- JWT validation
+- Unauthorized HTTP access
+
+## Docker
+
+### Build the image
+
+From the `backend` directory
+
+```bash
+docker build -t dentalapi:local ./DentalApi
+```
+
+### Run the container
+
+Create a local `.env.docker.local` file inside `backend` with the same environment variables described above.
+
+For PostgreSQL running on the Windows host, use `host.docker.internal` as the database host.
+
+```bash
+docker run --rm --name dentalapi-local -p 127.0.0.1:8080:8080 --env-file ./.env.docker.local -e ASPNETCORE_ENVIRONMENT=Development dentalapi:local
+```
+
+Check the health endpoint
+
+http://localhost:8080/health
+
+The container runs as a non-root user.
+
+### Stop the container
+
+```bash
+docker stop dentalapi-local
+```
 
 ## Engineering Practices
 
-The project applies the following development concepts:
-
-- RESTful API design
-- Separation of concerns
-- Layered architecture
-- Object-relational mapping with Entity Framework Core
 - Dependency injection
-- Repository Pattern
-- DTO-based data transfer
-- JWT authentication and authorization
+- Repository pattern
+- DTO-based contracts
+- Input validation
+- Soft deletion
+- Database migrations
+- Automated testing
+- Multi-stage Docker builds
+
+## Security Notes
+
+Environment files and secrets are excluded from version control and Docker build contexts.
+
+The Docker example is intended for local development. Production deployment requires HTTPS, secure secret management and a reviewed database migration strategy.
+
+.NET 9 is out of support. A future upgrade to a supported .NET release is recommended before production deployment.
 
 ## Author
 
-**Erick** — Back-end Developer
+**Erick** — Backend Developer
 
-- GitHub: [@erickthmdev](https://github.com/erickthmdev)
-
-## License
-
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+GitHub [@erickthmdev](https://github.com/erickthmdev)
