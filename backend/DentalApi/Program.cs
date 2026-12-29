@@ -69,10 +69,13 @@ builder.Services.AddAuthentication(options =>
     {
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = false,
+
+        ValidateIssuer = true,
         ValidIssuer = jwtIssuer,
-        ValidateAudience = false,
+
+        ValidateAudience = true,
         ValidAudience = jwtAudience,
+
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
