@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using DentalApi.DTOs.Patient;
+using DentalApi.Application.DTOs.Patient;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.UnitTests;
 
 public class PatientRequestDTOTests
 {

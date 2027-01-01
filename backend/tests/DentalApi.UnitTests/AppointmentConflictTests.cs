@@ -1,12 +1,12 @@
 ﻿using AutoMapper;
-using DentalApi.DTOs.Appointment;
-using DentalApi.Models;
-using DentalApi.Repositories.Interfaces;
-using DentalApi.Services.Implementations;
+using DentalApi.Application.DTOs.Appointment;
+using DentalApi.Domain.Entities;
+using DentalApi.Application.Repositories;
+using DentalApi.Application.Services.Implementations;
 using Moq;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.UnitTests;
 
 public class AppointmentConflictTests
 {

@@ -1,12 +1,12 @@
-using DentalApi.DTOs.Auth;
-using DentalApi.Models;
-using DentalApi.Repositories.Interfaces;
-using DentalApi.Services.Implementations;
+using DentalApi.Application.DTOs.Auth;
+using DentalApi.Domain.Entities;
+using DentalApi.Application.Repositories;
+using DentalApi.Application.Services.Implementations;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.UnitTests;
 
 public class AuthServiceTests
 {

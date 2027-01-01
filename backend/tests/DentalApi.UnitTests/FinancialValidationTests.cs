@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using DentalApi.DTOs.Financial;
+using DentalApi.Application.DTOs.Financial;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.UnitTests;
 
 public class FinancialValidationTests
 {

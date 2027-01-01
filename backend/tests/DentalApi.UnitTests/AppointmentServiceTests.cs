@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
-using DentalApi.Repositories.Interfaces;
-using DentalApi.Services.Implementations;
+using DentalApi.Application.Repositories;
+using DentalApi.Application.Services.Implementations;
 using Moq;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.UnitTests;
 
 public class AppointmentServiceTests
 {

@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
-namespace DentalApi.Tests;
+namespace DentalApi.IntegrationTests;
 
 public class JwtValidationTests
 {
