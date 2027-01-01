@@ -52,18 +52,31 @@ The application follows a layered architecture.
 
 ```text
 backend/
-├── DentalApi/
-│   ├── Controllers/
-│   ├── Services/
-│   ├── Repositories/
-│   ├── DTOs/
-│   ├── Models/
-│   ├── Data/
-│   ├── Mappings/
-│   ├── Migrations/
-│   ├── Dockerfile
-│   └── Program.cs
-└── DentalApi.Tests/
+├── DentalApi.sln
+├── src/
+│   ├── DentalApi.API/
+│   │   ├── Controllers/
+│   │   └── Properties/launchSettings.json
+│   ├── DentalApi.Application/
+│   │   ├── DTOs/
+│   │   ├── Mappings/
+│   │   ├── Repositories/ (contratos)
+│   │   ├── Services/
+│   │   │   ├── Interfaces/
+│   │   │   └── Implementations/
+│   │   └── DependencyInjection/
+│   ├── DentalApi.Domain/
+│   │   └── Entities/
+│   └── DentalApi.Infrastructure/
+│       ├── Data/
+│       ├── Migrations/
+│       └── Repositories/Implementations/
+├── tests/
+│   ├── DentalApi.UnitTests/
+│   └── DentalApi.IntegrationTests/
+├── Dockerfile
+├── .dockerignore
+└── README.md
 ```
 
 ### Responsibilities
@@ -96,7 +109,7 @@ cd DentalApi
 
 ### 2. Configure environment variables
 
-Create a `.env` file inside `backend/DentalApi`.
+Create a `.env` file inside `backend/` (the working directory of the API).
 
 ```env
 CONNECTION_STRING=Host=localhost;Port=5432;Database=YOUR_DATABASE;Username=YOUR_USERNAME;Password=YOUR_PASSWORD
@@ -113,14 +126,14 @@ Never commit `.env` files, passwords or signing keys.
 
 ### 3. Run the API
 
-From the repository root
+From the `backend` directory
 
 ```bash
-dotnet restore ./backend/DentalApi/DentalApi.csproj
-dotnet run --project ./backend/DentalApi/DentalApi.csproj
+dotnet restore
+dotnet run --project ./src/DentalApi.API/DentalApi.API.csproj
 ```
 
-The application applies pending Entity Framework Core migrations on startup.
+The application applies pending Entity Framework Core migrations on startup (skipped in the `Testing` environment).
 
 ### 4. Explore the API
 
@@ -132,10 +145,10 @@ The health endpoint is available at `/health`.
 
 The test suite uses xUnit and Moq.
 
-Run the tests from the repository root
+Run the tests from the `backend` directory
 
 ```bash
-dotnet test ./backend/DentalApi.Tests/DentalApi.Tests.csproj
+dotnet test
 ```
 
 Coverage includes
@@ -155,7 +168,7 @@ Coverage includes
 From the `backend` directory
 
 ```bash
-docker build -t dentalapi:local ./DentalApi
+docker build -t dentalapi:local .
 ```
 
 ### Run the container
