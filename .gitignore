@@ -11,7 +11,7 @@ appsettings.*.json
 .env.*.local
 *.pfx
 *.publishsettings
-
+.env.docker.local
 ## =========================
 ## .NET / ASP.NET Core
 ## =========================
